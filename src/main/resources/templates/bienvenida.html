@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="js/principal.js"></script>
+  <title>LiveScore User — Principal</title>
+  
+</head>
+<body>
+
+  <style>
+    /*Paleta oscuro deportivo (verde cancha) */
+    :root{
+  --bg: #0b1a10;
+  --grass: #123d22;
+  --grass-deep:#0e301b;
+  --panel: #121615;
+  --accent: #36d46f;
+  --accent-2:#1db954;
+  --gold:#ffd166;
+  --muted:#9aa4a7;
+  --text:#ecf0f1;
+  --text-dim:#cbd5e1;
+  --shadow: 0 12px 38px rgba(0,0,0,.55);
+}
+
+*{
+  box-sizing:border-box
+}
+
+html,body{
+  height:100%
+}
+
+body{
+  margin:0;
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+  background:
+    radial-gradient(1200px 900px at 50% -10%, rgba(54,212,111,.08), transparent 60%),
+    linear-gradient(180deg, var(--grass) 0%, var(--bg) 60%, var(--grass-deep) 100%);
+  color: var(--text);
+  overflow-x:hidden;
+}
+
+/* HEADER */
+.topbar{
+  position:sticky; top:0; z-index:1000;
+  background: rgba(18,22,21,.9);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 18px;
+}
+
+.topbar .brand{
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+
+.topbar .brand img{
+  height:44px; 
+  filter: drop-shadow(0 0 6px rgba(54,212,111,.35))
+}
+
+.topbar .brand b{
+  letter-spacing:.3px
+}
+
+.nav{
+  display:flex;
+  gap:22px;
+  align-items:center
+}
+
+.nav a{
+  color:var(--text); 
+  text-decoration:none; 
+  font-weight:600; 
+  font-size:.92rem;
+  opacity:.9; transition:.25s;
+}
+
+.nav a:hover{
+  opacity:1
+}
+
+.button{
+  appearance:none; 
+  border:1px solid rgba(255,255,255,.14);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.2));
+  color:#fff; 
+  padding:8px 14px; 
+  border-radius:10px; 
+  font-weight:700; 
+  cursor:pointer;
+  transition:.2s; box-shadow: 0 2px 0 rgba(255,255,255,.06) inset;
+}
+
+.button--green{ 
+  border-color: var(--accent); 
+  background: linear-gradient(180deg, rgba(54,212,111,.25), rgba(0,0,0,.35)); 
+}
+
+.button:hover{
+  transform: translateY(-1px); 
+  box-shadow: 0 10px 28px rgba(0,0,0,.25), 0 2px 0 rgba(255,255,255,.1) inset 
+}
+
+/*HERO*/
+
+.hero{
+  padding:48px 20px 56px;
+  background:
+    linear-gradient(180deg, rgba(54,212,111,.12), transparent 52%),
+    radial-gradient(700px 180px at 50% 0%, rgba(54,212,111,.18), transparent 70%),
+    #0b0d0d;
+  text-align:center;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.hero h1{
+  margin:8px 0 8px; 
+  font-size:clamp(28px,4.2vw,48px)
+}
+
+.hero p{
+  margin:0 0 22px; 
+  color:var(--text-dim)
+}
+
+.hero .cta{
+  font-size:16px; 
+  padding:12px 22px; 
+  border-color:var(--accent); 
+  background:linear-gradient(180deg, rgba(54,212,111,.35), rgba(0,0,0,.4))
+}
+
+.hero .cta:hover{
+  box-shadow:0 14px 44px rgba(54,212,111,.18)
+}
+
+
+/* SECCIONES */
+.section{
+  max-width:1220px; 
+  margin:34px auto; 
+  padding:10px 18px;
+  display:grid; 
+  grid-template-columns: 420px 1fr; 
+  gap:28px; 
+  align-items:start;
+}
+
+.section--rev{
+  grid-template-columns: 1fr 420px; 
+}
+
+.section__panel{
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:18px; 
+  padding:18px 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.section__panel h2{
+  margin:6px 0 2px
+}
+
+.section__panel small{
+  color:var(--muted)
+}
+
+.section__content{
+  min-height:320px; 
+  position:relative
+}
+
+
+/*TARJETAS*/
+
+.grid-2{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap:22px;
+}
+
+.fadeitem{
+  opacity:0; 
+  transform: translateY(8px); 
+  transition: opacity .8s ease, transform .8s ease
+}
+
+.fadeitem.active{
+  opacity:1; 
+  transform: translateY(0)
+}
+
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.2));
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:18px; 
+  padding:18px;
+  box-shadow: var(--shadow);
+}
+
+/* EQUIPOS */
+
+.player{
+  display:flex; 
+  flex-direction:column; 
+  align-items:center; 
+  text-align:center; 
+  gap:12px;
+}
+
+.player__img{
+  width:140px; 
+  height:140px; 
+  border-radius:50%; 
+  object-fit:cover; 
+  background:#0b0d0d;
+  border:4px solid var(--gold); 
+  box-shadow:0 0 22px rgba(255,209,102,.25);
+}
+
+.player h3{
+  margin:4px 0 0
+}
+
+.player .meta{
+  color:var(--text-dim)
+}
+
+.player .row{
+  display:grid; 
+  gap:8px
+}
+
+
+/* NOTICIAS */
+
+.news{
+  position:relative; 
+  border-radius:18px; 
+  overflow:hidden;
+  box-shadow: var(--shadow); 
+  border:1px solid rgba(255,255,255,.08);
+  min-height:300px;
+}
+
+.news img{
+  position:absolute; 
+  inset:0; width:100%; 
+  height:100%; 
+  object-fit:cover;
+  opacity:0; 
+  transition: opacity 1.05s ease;
+}
+
+.news img.active{
+  opacity:1
+}
+
+.news .overlay{
+  position:absolute; 
+  inset:auto 0 0 0; 
+  padding:16px 18px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.6) 45%, rgba(0,0,0,.85));
+  color:#fff;
+}
+
+.overlay h3{
+  margin:6px 0 8px
+}
+
+.overlay p{
+  margin:0 0 12px; 
+  font-size:14px; 
+  color:rgba(255,255,255,.85);
+}
+
+.overlay .foot{
+  display:flex;
+  gap:18px;
+  opacity:.9
+}
+
+/* REPORTES */
+
+.rep h4{
+  margin:0 0 10px
+}
+
+.rep__canvas{
+  width:100%; 
+  height:220px; 
+  display:block; 
+  border-radius:14px;
+  background:#0c0e0e; 
+  border:1px solid rgba(255,255,255,.06)
+}
+
+.kpis{
+  margin:12px 0 0;
+  padding-left:0;
+  list-style:none;
+  display:grid;
+  gap:6px;
+}
+
+.kpis li{
+  display:flex; 
+  align-items:center; 
+  gap:10px; 
+  color:var(--text-dim)
+}
+
+.card.rep {
+  max-width: 420px;
+  max-height: 460px;
+  overflow: hidden;
+}
+
+/* RESULTADOS */
+
+.game {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 18px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-size: cover;
+  background-position: center;
+}
+
+.game::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.85));
+}
+
+.game > * { 
+  position: relative; 
+  z-index: 2; 
+}
+
+.game__title{
+  font-weight:900;
+  font-size:22px
+}
+
+.game__logos{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px
+}
+.game__logos img{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:#fff;
+  border:2px solid rgba(255,255,255,.2)
+}
+.game__vs{
+  font-weight:900;
+  color:#fff;
+  font-size:22px
+}
+.game ul{
+  margin:6px 0 0;
+  padding-left:0;
+  list-style:none;
+  display:grid;
+  gap:6px
+}
+
+/* INTERLIGAS */
+
+.scroll-x{ 
+  overflow-x:auto; 
+  overflow-y:hidden; 
+  padding:2px;
+}
+
+.bracket-wrap{ 
+  position:relative; 
+}
+
+.bracket{
+  min-width:1200px; 
+  width:fit-content; 
+  display:flex; 
+  gap:50px; 
+  align-items:flex-start;
+  background:#184e2b; 
+  padding:18px; 
+  border-radius:14px; 
+  margin:12px auto;
+  border:1px solid rgba(0,0,0,.35);
+}
+.round{ 
+  display:flex; 
+  flex-direction:column; 
+  gap:16px 
+}
+
+.team{
+  display:flex; 
+  align-items:center; 
+  gap:8px; 
+  background:#0e1412; 
+  color:#eef; 
+  padding:8px 12px; 
+  width:220px; 
+  border-radius:12px; 
+  cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);
+}
+
+.team img{
+  width:22px; 
+  height:22px; 
+  border-radius:50%
+}
+
+.round .team--placeholder{
+  justify-content:center; 
+  color:#c9d1d1; 
+  background:#0a0f0d
+}
+
+svg.lines{
+  position:absolute; 
+  left:0; top:0; 
+  height:100%; 
+  pointer-events:none; 
+  overflow:visible;
+}
+
+/* Modal oscuro borde dorado */
+
+.modal{ 
+  position:fixed; 
+  inset:0; 
+  display:none; 
+  align-items:center; 
+  justify-content:center; 
+  z-index:1100; 
+}
+
+.modal__glass{
+  position:absolute; 
+  inset:0; 
+  background: rgba(0,0,0,.65); 
+  backdrop-filter: blur(2px)
+}
+
+.modal__box{
+  position:relative; 
+  z-index:1; 
+  background:#101312; 
+  color:#f3f7f7;
+  width:min(560px,92vw); 
+  border-radius:14px; 
+  padding:22px; 
+  border:2px solid var(--gold);
+  box-shadow: 0 40px 120px rgba(0,0,0,.6);
+  animation: pop .25s ease;
+}
+
+@keyframes pop{from{transform: scale(.96); opacity:.6} to{transform: scale(1); opacity:1}}
+.modal__close{ 
+  position:absolute; 
+  right:12px; 
+  top:8px; 
+  font-size:28px; 
+  line-height:1; 
+  color:var(--gold); 
+  cursor:pointer; 
+  font-weight:900; 
+}
+
+.modal__teams{
+  display:flex; 
+  align-items:center; 
+  justify-content:center; 
+  gap:40px; 
+  margin:12px 0
+}
+
+.modal__teams img{
+  width:64px; 
+  height:64px; 
+  border-radius:50%; 
+  background:#fff; 
+  border:3px solid var(--gold)
+}
+
+/* FOOTER */
+
+footer{
+  margin-top:32px;
+  padding:26px 20px;
+  text-align:center;
+  color:#cfd8dc;
+  border-top:1px solid rgba(255,255,255,.06);
+  background: linear-gradient(180deg, #071009, #040a06);
+}
+
+/* REVEAL */
+
+.reveal{
+  opacity:0; 
+  transform: translateY(16px); 
+  transition: opacity .7s ease, transform .7s ease
+}
+
+.reveal div a img{
+  transition: all .3s ease;
+  filter:grayscale(100%);
+}
+
+.reveal div a img:hover{
+  transform: scale(1.1);
+  filter:grayscale(0%);
+}
+
+.reveal.on{
+  opacity:1; 
+  transform: translateY(0)
+}
+
+@media (max-width: 980px){
+  .section, .section--rev{ grid-template-columns: 1fr; }
+  .grid-2{grid-template-columns: 1fr}
+}
+
+
+  </style>
+
+
+  <!--HEADER-->
+
+  <header class="topbar reveal">
+    <div class="brand">
+      <img th:src="@{/img/icono.png}" alt="LiveScore">
+      <b>LiveScore</b>
+    <!-- Icono de usuario -->
+      <a><img th:src="@{/img/usuario.png}" alt="Icono Usuario" class="icono-usuario"></a>
+    <!-- Nombre del usuario -->
+        <a><h1 th:text="'Bienvenidos, ' + ${usuario.nombre} + '!'"></h1></a>
+    </div>
+    <nav class="nav">
+      <a href="#equipos">Equipos</a>
+      <a href="#interligas">Interligas</a>
+      <a href="#noticias">Noticias</a>
+      <a href="#reportes">Reportes</a>
+      <a href="#resultados">Resultados</a>
+      <a class="button button--red" th:href="@{/}">Cerrar Sesion</a>
+  </nav>
+  
+
+  </header>
+
+  <!--HERO-->
+
+  <section class="hero reveal">
+    <h1>Torneos-Online.com</h1>
+    <p>Administra tu liga de fútbol de manera sencilla</p>
+    <a th:href="@{/crearBienvenida}">
+      <button class="button button--green cta">
+        Crear Torneo
+      </button>
+    </a>
+  </section>
+
+  <!--EQUIPOS-->
+
+  <section class="section reveal" id="equipos">
+    <aside class="section__panel">
+      <span class="button button--green" style="pointer-events:none; border-color:var(--gold); background:linear-gradient(180deg, rgba(255,209,102,.25), rgba(0,0,0,.25)); color:#ffffff; font-size:25px;">Equipos</span>
+      <h2 style="margin-top:8px"></h2>
+      <small><h3 style="text-align: justify;">Explora todos los equipos registrados en LiveScore. Aquí podrás visualizar sus logotipos, ciudades de origen y la cantidad de jugadores que conforman cada plantilla. Esta sección te permitirá conocer la composición de los clubes participantes, su representación regional y la fuerza competitiva de cada uno dentro de los torneos disponibles.</h3> </small>
+    </aside>
+    <div class="section__content">
+      <div class="grid-2" id="players-grid"></div>
+    </div>
+  </section>
+
+  <!--INTERLIGAS-->
+
+  <section class="reveal" id="interligas" style="max-width:1220px; margin: 8px auto 0">
+  <h2 style="margin:0 18px 8px">Interligas 2025 ⚽</h2>
+  <div class="scroll-x" id="bracketScroll">
+    <div class="bracket-wrap">
+      <svg class="lines" id="lines"></svg>
+
+      <div class="bracket" id="bracket">
+        <!-- Lado izquierdo -->
+        <div class="round" id="octavos-izq">
+          <div class="team" data-match="1"><img src="https://vectorseek.com/wp-content/uploads/2023/03/Alianza-Lima-Logo-Vector.jpg">Alianza Lima</div>
+          <div class="team" data-match="1"><img src="https://i.pinimg.com/originals/45/6c/65/456c657320b20f0117ca8ffcf4327d80.png">Universitario</div>
+          <div class="team" data-match="2"><img src="https://cdnx.jumpseller.com/importadora-tai-hao/image/53537677/thumb/306/306?1726786141">Sporting Cristal</div>
+          <div class="team" data-match="2"><img src="https://i.pinimg.com/474x/14/cb/01/14cb01028de2b57f2bc3b6a9d9626ea3.jpg">River Plate</div>
+          <div class="team" data-match="3"><img src="https://i.pinimg.com/736x/92/35/dc/9235dc0e7f1e16663bc6466ca1f23d49.jpg">Boca Juniors</div>
+          <div class="team" data-match="3"><img src="https://i.pinimg.com/1200x/99/48/9a/99489a2b40f12d47f9d31b29cf7d25fd.jpg">Flamengo</div>
+          <div class="team" data-match="4"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Palmeiras_logo.svg/1024px-Palmeiras_logo.svg.png">Palmeiras</div>
+          <div class="team" data-match="4"><img src="https://www.freepnglogos.com/uploads/logo-corinthians-png/corinthians-shield-with-stars-picture-23.png">Corinthians</div>
+        </div>
+
+        <div class="round" id="cuartos-izq">
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+        </div>
+
+        <div class="round" id="semis-izq">
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+        </div>
+
+        <div class="round" id="finalista-izq">
+          <div class="team team--placeholder" style="justify-content:center">Finalista Izq.</div>
+        </div>
+
+        <!-- Centro -->
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:220px">
+          <div class="team team--placeholder" style="justify-content:center; width:200px">Final</div>
+          <div style="font-size:70px; margin:10px 0">🏆</div>
+          <div style="font-weight:900; color:#f9d65c; text-shadow:0 0 3px #000">Campeón</div>
+        </div>
+
+        <!-- Lado derecho -->
+        <div class="round" id="finalista-der">
+          <div class="team team--placeholder" style="justify-content:center">Finalista Der.</div>
+        </div>
+
+        <div class="round" id="semis-der">
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+        </div>
+
+        <div class="round" id="cuartos-der">
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+          <div class="team team--placeholder">Por definir</div>
+        </div>
+
+        <div class="round" id="octavos-der">
+          <div class="team" data-match="5"><img src="https://csdcolocolo.cl/wp-content/uploads/2023/10/ColoColoV2FondoTransaprente-1.png?x20302">Colo-Colo</div>
+          <div class="team" data-match="5"><img src="https://fbi.cults3d.com/uploaders/17902796/illustration-file/9d4d994e-813d-40e8-a641-fa03e0e3235e/logo.jpg">Universidad de Chile</div>
+          <div class="team" data-match="6"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTA_wUi3JjgKyMFwjHzoBm-TFTCHwv9FbSB9g&s">Atlético Nacional</div>
+          <div class="team" data-match="6"><img src="https://png.pngitem.com/pimgs/s/19-192506_escudo-de-millonarios-ed-hd-png-download.png">Millonarios</div>
+          <div class="team" data-match="7"><img src="https://i.pinimg.com/originals/43/6e/a9/436ea91571d1a944f198c93598e7deb3.png">Peñarol</div>
+          <div class="team" data-match="7"><img src="https://e7.pngegg.com/pngimages/265/109/png-clipart-club-nacional-de-football-uruguayan-primera-division-association-football-text-label.png">Nacional</div>
+          <div class="team" data-match="8"><img src="https://1000marcas.net/wp-content/uploads/2022/01/Club-America-Logo.png">América</div>
+          <div class="team" data-match="8"><img src="https://lh3.googleusercontent.com/rg-NsNkEOdKETJ61B5cdF0jMvifPD2rxmXaqR1PXPgArSft7JLm14I7kWxwi3v6-csk">Tigres UANL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <!--NOTICIAS-->
+
+  <section class="section section--rev reveal" id="noticias">
+    <div class="section__content">
+      <div class="news" id="news">
+        <img src="https://www.lanacion.com.ar/resizer/v2/con-lionel-messi-en-cancha-lautaro-martinez-marco-O6VXIWSTYFEYDFELQW3PBMJS34.JPG?auth=8b11d30fcd3bef40c1b83dcb7ea00faecd2c310a375ff1f0afaeda832e4e34f6&width=980&height=560&quality=70&smart=true" class="active" alt="">
+        <img src="https://cloudfront-eu-central-1.images.arcpublishing.com/diarioas/BZHUJ3IICNOMVBKID4QCGQQLOU.jpg" alt="">
+        <img src="https://images.mediotiempo.com/ZvJeF8opzg2zykdnDMc9K7CmWsQ=/1200x720/uploads/media/2016/05/12/brasil-171.jpg" alt="">
+        <div class="overlay">
+          <h3>Argentina y Brasil preparan la final</h3>
+          <p>Actualizaciones en tiempo real, análisis y reacciones de los protagonistas.</p>
+          <div class="foot">
+            <span>❤️ 2.5K</span>
+            <span>💬 850</span>
+            <span>🔗 Leer más</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="section__panel">
+      <span class="button" style="pointer-events:none; border-color:var(--gold); background:linear-gradient(180deg, rgba(255,209,102,.25), rgba(0,0,0,.25)); color:#ffffff; font-size:25px;">Noticias</span>
+      <h2></h2>
+      <small><h3 style="text-align: justify;">Mantente al día con las últimas noticias, eventos y novedades del fútbol local e internacional. En esta sección encontrarás información sobre fichajes, rendimiento de equipos, lesiones, resultados y anuncios oficiales de los torneos. LiveScore busca mantenerte informado con datos confiables y actualizaciones relevantes para que no te pierdas ningún detalle del campeonato.</h3></small>
+    </aside>
+  </section>
+
+  <!--REPORTES-->
+
+  <section class="section reveal" id="reportes">
+    <aside class="section__panel">
+      <span class="button" style="pointer-events:none; border-color:var(--gold); background:linear-gradient(180deg, rgba(255,209,102,.25), rgba(0,0,0,.25)); color:#ffffff; font-size:25px;">Reportes</span>
+      <h2></h2>
+      <small><h3 style="text-align: justify;">Analiza los indicadores de rendimiento de los equipos y jugadores a través de gráficos interactivos generados automáticamente. Esta sección presenta estadísticas visuales sobre victorias, derrotas y empates, brindando una visión analítica del desempeño general. Los reportes permiten evaluar tendencias, comparar resultados y comprender el progreso de cada equipo a lo largo del torneo.</h3></small>
+    </aside>
+    <div class="section__content">
+      <div class="grid-2" id="reports-grid"></div>
+    </div>
+  </section>
+
+  <!--RESULTADOS -->
+
+  <section class="section section--rev reveal" id="resultados">
+    <div class="section__content">
+      <div class="grid-2" id="results-grid"></div>
+    </div>
+    <aside class="section__panel">
+      <span class="button" style="pointer-events:none; border-color:var(--gold); background:linear-gradient(180deg, rgba(255,209,102,.25), rgba(0,0,0,.25)); color:#ffffff; font-size:25px;">Resultados</span>
+      <h2></h2>
+      <small><h3 style="text-align: justify;">Consulta los resultados más recientes de los encuentros disputados. Aquí podrás ver los equipos locales y visitantes, los marcadores finales y los estadios donde se realizaron los partidos. Además, podrás seguir la evolución de cada jornada y detectar los equipos con mejor desempeño a lo largo del torneo. Esta sección resume el pulso competitivo del campeonato en tiempo real.</h3></small>
+    </aside>
+  </section>
+
+  <!--MODAL INTERLIGAS-->
+
+  <div class="modal" id="modal">
+    <div class="modal__glass" id="glass"></div>
+    <div class="modal__box">
+      <div class="modal__close" id="close">&times;</div>
+      <h3 style="margin:6px 0 12px; text-align:center; font-size:24px">Próximo Partido</h3>
+      <div class="modal__teams">
+        <div style="text-align:center">
+          <img id="mLogo1" src="" alt=""><div id="mTeam1"></div>
+        </div>
+        <div style="font-weight:900; color:var(--gold); margin:0 4px">VS</div>
+        <div style="text-align:center">
+          <img id="mLogo2" src="" alt=""><div id="mTeam2"></div>
+        </div>
+      </div>
+      <div style="line-height:1.9; font-size:16px; text-align:center">
+        <div><b>Fecha:</b> <span id="mFecha"></span></div>
+        <div><b>Hora:</b> <span id="mHora"></span></div>
+        <div><b>Lugar:</b> <span id="mLugar"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!--FOOTER-->
+
+  <footer class="reveal">
+    <div style="opacity:.9; display:flex; gap:12px; justify-content:center; margin-bottom:8px">
+      <a href="https://www.youtube.com/results?search_query=partidos+"><img src="https://img.icons8.com/color/48/000000/youtube-play.png" width="22" height="22" alt="" ></a>
+      <a href="https://www.instagram.com/"><img src="https://img.icons8.com/color/48/000000/instagram-new.png" width="22" height="22" alt=""></a>
+      <a href="https://www.facebook.com/"><img src="https://img.icons8.com/color/48/000000/facebook.png" width="22" height="22" alt=""></a>
+      <a href="http://www.tiktok.com/"><img src="https://img.icons8.com/color/48/000000/tiktok.png" width="22" height="22" alt=""></a>
+      <a href="http://www.twitter.com/"><img src="https://img.icons8.com/color/48/000000/twitter.png" width="22" height="22" alt=""></a>
+    </div>
+    <div style="opacity:.95">📞 +51 123 456 789 · ✉️ contacto@livescore.com · 🌐 www.livescore.com</div>
+    <small style="opacity:.8">© 2025 LiveScore. Todos los derechos reservados.</small>
+  </footer>
+
+
+
+
+
+  <script th:inline="none">
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('on');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* DATA */
+
+const PLAYERS = [
+  { name:"Luis Advíncula", img:"https://i.ibb.co/wLxHpXX/2.png", edad:35, pos:"Lateral Derecho", sel:"128 Partidos", goles:2, valor:"$300K", club:"Boca Juniors" },
+  { name:"Carlos Zambrano", img:"https://i.ibb.co/pKfdNGQ/1.png", edad:36, pos:"Defensa Central", sel:"83 Partidos", goles:4, valor:"$250K", club:"Alianza Lima" },
+  { name:"Jesús Pretell", img:"https://i.ibb.co/2hv2kYZ/3.png", edad:26, pos:"Mediocentro", sel:"1 Partido", goles:0, valor:"$90K", club:"Sporting Cristal" },
+  { name:"Jugador Extra", img:"https://i.ibb.co/yX1tLJQ/4.png", edad:29, pos:"Delantero", sel:"10 Partidos", goles:1, valor:"$120K", club:"Universitario" }
+];
+
+const MATCHES = [
+  { title:"Universitario vs Alianza Lima",
+    bg:"https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1470&auto=format&fit=crop",
+    aLogo:"https://i.pinimg.com/originals/45/6c/65/456c657320b20f0117ca8ffcf4327d80.png",
+    bLogo:"https://vectorseek.com/wp-content/uploads/2023/03/Alianza-Lima-Logo-Vector.jpg",
+    comp:"Eliminatorias Mundial 2026", marcador:"2 – 1",
+    goles:"Messi (23'), Lautaro (67'), Neymar (75')",
+    estadio:"Estadio Monumental, Buenos Aires"
+  },
+  { title:"Sporting Cristal vs River Plate",
+    bg:"https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1470&auto=format&fit=crop",
+    aLogo:"https://i.pinimg.com/originals/45/6c/65/456c657320b20f0117ca8ffcf4327d80.png",
+    bLogo:"https://i.pinimg.com/474x/14/cb/01/14cb01028de2b57f2bc3b6a9d9626ea3.jpg",
+    comp:"Copa Libertadores", marcador:"3 – 2",
+    goles:"Hohberg (15'), Costa (42'), Ávila (89')",
+    estadio:"Estadio Nacional, Lima"
+  },
+  { title:"Melgar vs Boca Juniors",
+    bg:"https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1470&auto=format&fit=crop",
+    aLogo:"https://i.pinimg.com/originals/45/6c/65/456c657320b20f0117ca8ffcf4327d80.png",
+    bLogo:"https://vectorseek.com/wp-content/uploads/2023/03/Alianza-Lima-Logo-Vector.jpg",
+    comp:"Copa Sudamericana", marcador:"1 – 1",
+    goles:"Cabrera (34'), Benedetto (78')",
+    estadio:"Monumental, Arequipa"
+  }
+];
+
+const PARTIDOS = {
+  1:{equipos:["Alianza Lima","Universitario"], logos:["https://vectorseek.com/wp-content/uploads/2023/03/Alianza-Lima-Logo-Vector.jpg","https://i.pinimg.com/originals/45/6c/65/456c657320b20f0117ca8ffcf4327d80.png"], fecha:"10/10/2025", hora:"15:00", lugar:"Turín"},
+  2:{equipos:["Sporting Cristal","River Plate"], logos:["https://cdnx.jumpseller.com/importadora-tai-hao/image/53537677/thumb/306/306?1726786141","https://i.pinimg.com/474x/14/cb/01/14cb01028de2b57f2bc3b6a9d9626ea3.jpg"], fecha:"11/10/2025", hora:"17:00", lugar:"Madrid"},
+  3:{equipos:["Boca Juniors","Flamengo"], logos:["https://i.pinimg.com/736x/92/35/dc/9235dc0e7f1e16663bc6466ca1f23d49.jpg","https://i.pinimg.com/1200x/99/48/9a/99489a2b40f12d47f9d31b29cf7d25fd.jpg"], fecha:"12/10/2025", hora:"20:00", lugar:"París"},
+  4:{equipos:["Palmeiras","Corinthians"], logos:["https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Palmeiras_logo.svg/1024px-Palmeiras_logo.svg.png","https://www.freepnglogos.com/uploads/logo-corinthians-png/corinthians-shield-with-stars-picture-23.png"], fecha:"13/10/2025", hora:"18:00", lugar:"Bélgica"},
+  5:{equipos:["Colo-Colo","Universidad de Chile"], logos:["https://csdcolocolo.cl/wp-content/uploads/2023/10/ColoColoV2FondoTransaprente-1.png?x20302","https://fbi.cults3d.com/uploaders/17902796/illustration-file/9d4d994e-813d-40e8-a641-fa03e0e3235e/logo.jpg"], fecha:"14/10/2025", hora:"20:00", lugar:"Lisboa"},
+  6:{equipos:["Atlético Nacional","Millonarios"], logos:["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTA_wUi3JjgKyMFwjHzoBm-TFTCHwv9FbSB9g&s","https://png.pngitem.com/pimgs/s/19-192506_escudo-de-millonarios-ed-hd-png-download.png"], fecha:"15/10/2025", hora:"21:00", lugar:"Dortmund"},
+  7:{equipos:["Peñarol","Nacional"], logos:["https://i.pinimg.com/originals/43/6e/a9/436ea91571d1a944f198c93598e7deb3.png","https://e7.pngegg.com/pngimages/265/109/png-clipart-club-nacional-de-football-uruguayan-primera-division-association-football-text-label.png"], fecha:"16/10/2025", hora:"19:00", lugar:"Múnich"},
+  8:{equipos:["América","Tigres UANL"], logos:["https://1000marcas.net/wp-content/uploads/2022/01/Club-America-Logo.png","https://lh3.googleusercontent.com/rg-NsNkEOdKETJ61B5cdF0jMvifPD2rxmXaqR1PXPgArSft7JLm14I7kWxwi3v6-csk"], fecha:"17/10/2025", hora:"22:00", lugar:"Milán"}
+};
+
+/* EQUIPOS */
+
+(function(){
+  const grid = document.getElementById('players-grid');
+  let i = 0;
+  function renderPair(){
+    grid.innerHTML = '';
+    for (let k=0; k<2; k++){
+      const p = PLAYERS[(i+k)%PLAYERS.length];
+      const card = document.createElement('article');
+      card.className = 'card player fadeitem';
+      card.innerHTML = `
+        <img class="player__img" src="${p.img}" alt="${p.name}">
+        <div><h3>${p.name}</h3><div class="meta">${p.club}</div></div>
+        <div class="row">
+          <div><b>Edad:</b> ${p.edad} Años</div>
+          <div><b>Posición:</b> ${p.pos}</div>
+          <div><b>Selección Peruana:</b> ${p.sel}</div>
+          <div><b>Goles:</b> ${p.goles}</div>
+          <div><b>Valor estimado:</b> ${p.valor}</div>
+        </div>`;
+      grid.appendChild(card);
+      requestAnimationFrame(()=>card.classList.add('active'));
+    }
+    i = (i+2) % PLAYERS.length;
+  }
+  renderPair();
+  setInterval(renderPair, 4200);
+})();
+
+/* NOTICIAS */
+
+(function(){
+  const imgs = [...document.querySelectorAll('#news img')];
+  let i=0;
+  setInterval(()=>{
+    imgs[i].classList.remove('active');
+    i=(i+1)%imgs.length;
+    imgs[i].classList.add('active');
+  }, 4000);
+})();
+
+/* REPORTES */
+
+(function(){
+  const grid = document.getElementById('reports-grid');
+  const configs = [
+    {title:'Reporte Lineal', type:'line'},
+    {title:'Reporte Barras', type:'bar'},
+    {title:'Reporte Circular', type:'doughnut'},
+    {title:'Reporte Pastel', type:'pie'}
+  ];
+  let i=0;
+  function makeCard(cfg){
+    const el = document.createElement('article');
+    el.className = 'card rep fadeitem';
+    el.innerHTML = `
+      <h4>${cfg.title}</h4>
+      <canvas class="rep__canvas"></canvas>
+      <ul class="kpis">
+        <li>📅 <b>Partidos:</b> 6</li>
+        <li>✅ <b>Victorias:</b> 2</li>
+        <li>❌ <b>Derrotas:</b> 3</li>
+        <li>🤝 <b>Empates:</b> 1</li>
+      </ul>`;
+    const ctx = el.querySelector('canvas').getContext('2d');
+    new Chart(ctx,{
+      type: cfg.type,
+      data:{ labels:['J1','J2','J3','J4','J5','J6'],
+             datasets:[{ data:[1,2,1,3,2,4], borderColor:'#36d46f', backgroundColor:'rgba(54,212,111,.4)' }]},
+      options:{plugins:{legend:{display:false}}, responsive:true, maintainAspectRatio:false}
+    });
+    return el;
+  }
+  function renderPair(){
+    grid.innerHTML = '';
+    for(let k=0;k<2;k++){
+      const cfg = configs[(i+k)%configs.length];
+      const card = makeCard(cfg);
+      grid.appendChild(card);
+      requestAnimationFrame(()=>card.classList.add('active'));
+    }
+    i=(i+2)%configs.length;
+  }
+  renderPair();
+  setInterval(renderPair, 5200);
+})();
+
+/* RESULTADOS */
+
+(function(){
+  const grid = document.getElementById('results-grid');
+  let i=0;
+  function makeCard(m){
+    const el = document.createElement('article');
+    el.className = 'card game fadeitem';
+    el.style.backgroundImage = `url(${m.bg})`;
+    el.innerHTML = `
+      <div class="game__title">${m.title}</div>
+      <div class="game__logos"><img src="${m.aLogo}"><span class="game__vs">VS</span><img src="${m.bLogo}"></div>
+      <ul>
+        <li>🏆 <b>${m.comp}</b></li>
+        <li>🔢 <b>Resultado Final:</b> ${m.marcador}</li>
+        <li>⚽ <b>Goles:</b> ${m.goles}</li>
+        <li>📍 <b>${m.estadio}</b></li>
+      </ul>`;
+    return el;
+  }
+  function renderPair(){
+    grid.innerHTML='';
+    for(let k=0;k<2;k++){
+      const m = MATCHES[(i+k)%MATCHES.length];
+      const card = makeCard(m);
+      grid.appendChild(card);
+      requestAnimationFrame(()=>card.classList.add('active'));
+    }
+    i=(i+2)%MATCHES.length;
+  }
+  renderPair();
+  setInterval(renderPair, 5000);
+})();
+
+/* INTERLIGAS: modal + líneas */
+
+(function(){
+  const modal = document.getElementById('modal');
+  const close = document.getElementById('close');
+  const glass = document.getElementById('glass');
+  document.querySelectorAll('[data-match]').forEach(eq=>{
+    eq.addEventListener('click', ()=>{
+      const id = eq.dataset.match, m = PARTIDOS[id]; if(!m) return;
+      mLogo1.src = m.logos[0]; mLogo2.src = m.logos[1];
+      mTeam1.textContent = m.equipos[0]; mTeam2.textContent = m.equipos[1];
+      mFecha.textContent = m.fecha; mHora.textContent = m.hora; mLugar.textContent = m.lugar;
+      modal.style.display='flex';
+    });
+  });
+  [close,glass].forEach(el=>el.addEventListener('click',()=> modal.style.display='none'));
+
+  const svg = document.getElementById('lines');
+  const bracket = document.getElementById('bracket');
+  const scroller = document.getElementById('bracketScroll');
+
+  function path(x1,y1,x2,y2,xm){
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${x1},${y1} C${xm},${y1} ${xm},${y2} ${x2},${y2}`);
+    p.setAttribute('stroke','#f9d65c');
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke-width','3');
+    p.setAttribute('stroke-linecap','round');
+    p.setAttribute('opacity','0.9');
+    svg.appendChild(p);
+  }
+  function center(el){
+    const r = el.getBoundingClientRect();
+    const b = bracket.getBoundingClientRect();
+    return { x: r.left - b.left, y: (r.top + r.bottom)/2 - b.top };
+  }
+  function connect(fromId,toId,invert=false){
+    const from = document.getElementById(fromId)?.children;
+    const to = document.getElementById(toId)?.children;
+    if(!from||!to) return;
+    for(let i=0;i<to.length;i++){
+      const f1 = center(from[i*2]);
+      const f2 = center(from[i*2+1]);
+      const t  = center(to[i]);
+      const x1 = invert ? from[i*2].getBoundingClientRect().left - bracket.getBoundingClientRect().left : from[i*2].getBoundingClientRect().right - bracket.getBoundingClientRect().left;
+      const x2 = invert ? from[i*2+1].getBoundingClientRect().left - bracket.getBoundingClientRect().left : from[i*2+1].getBoundingClientRect().right - bracket.getBoundingClientRect().left;
+      const xT = invert ? to[i].getBoundingClientRect().right - bracket.getBoundingClientRect().left : to[i].getBoundingClientRect().left - bracket.getBoundingClientRect().left;
+      const xm = (x1+x2)/2;
+      path(x1,f1.y,xT,t.y,xm);
+      path(x2,f2.y,xT,t.y,xm);
+    }
+  }
+  function draw(){
+    svg.setAttribute('width', bracket.scrollWidth);
+    svg.setAttribute('height', bracket.offsetHeight);
+    svg.innerHTML='';
+    connect('octavos-izq','cuartos-izq',false);
+    connect('cuartos-izq','semis-izq',false);
+    connect('semis-izq','finalista-izq',false);
+    connect('octavos-der','cuartos-der',true);
+    connect('cuartos-der','semis-der',true);
+    connect('semis-der','finalista-der',true);
+  }
+  window.addEventListener('load',draw);
+  window.addEventListener('resize',draw);
+  scroller.addEventListener('scroll', ()=> draw() );
+})();
+
+  </script>
+</body>
+</html>
+

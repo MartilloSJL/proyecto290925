@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Página del Usuario</title>
+</head>
+<body>
+
+<h1 th:text="'Bienvenido ' + ${nombreUsuario}"></h1>
+
+<img th:src="@{/img/user.png}" alt="Icono" width="80">
+
+</body>
+</html>

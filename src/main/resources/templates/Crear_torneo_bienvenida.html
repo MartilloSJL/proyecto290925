@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión de Torneos | LiveScore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+
+<style>
+/* ================================
+   RESET & BASE (oscuro deportivo)
+================================ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: "Inter", sans-serif;
+  background:
+    radial-gradient(1200px 900px at 50% -10%, rgba(54,212,111,.08), transparent 60%),
+    linear-gradient(180deg, #123d22 0%, #0b1a10 60%, #0e301b 100%);
+  color: #ecf0f1;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ================================
+   SIDEBAR FIJO
+================================ */
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg,#0f2414,#08110b);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  border-right: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 0 18px rgba(0,0,0,.45);
+}
+.sidebar h2 {
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 24px;
+  color: #ffd166;
+  text-shadow: 0 0 8px rgba(255,209,102,.6);
+}
+.sidebar h2 span {
+  color: #36d46f;
+}
+.menu-item {
+  color: #ecf0f1;
+  text-decoration: none;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.25s;
+  font-weight: 600;
+  border-left: 4px solid transparent;
+}
+.menu-item:hover,
+.menu-item.active {
+  background: rgba(255,209,102,.08);
+  border-left-color: #ffd166;
+  color: #ffd166;
+  text-shadow: 0 0 6px rgba(255,209,102,.5);
+}
+
+/* ================================
+   CONTENIDO PRINCIPAL
+================================ */
+main {
+  margin-left: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg,rgba(18,22,21,0.9),rgba(11,26,16,0.95));
+  min-height: 100vh;
+}
+header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  background: rgba(18,22,21,.85);
+  backdrop-filter: blur(6px);
+}
+.btn-nuevo {
+  background: linear-gradient(180deg,rgba(54,212,111,.25),rgba(0,0,0,.35));
+  color: #fff;
+  border: 1px solid #36d46f;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.btn-nuevo:hover {
+  box-shadow: 0 10px 22px rgba(54,212,111,.18);
+  transform: translateY(-1px);
+}
+#main-section {
+  flex: 1;
+  padding: 28px;
+  overflow-y: auto;
+  animation: fade 0.25s ease;
+}
+@keyframes fade {
+  from {opacity:0.6;transform:translateY(8px);}
+  to {opacity:1;transform:none;}
+}
+
+/* ================================
+   BUSCADOR Y BOTONES
+================================ */
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.input {
+  flex: 1;
+  min-width: 220px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  background: rgba(255,255,255,.05);
+  color: #ecf0f1;
+}
+.input:focus {
+  border-color: #36d46f;
+  box-shadow: 0 0 0 2px rgba(54,212,111,.3);
+  outline: none;
+}
+.btn, .btn.alt {
+  background: linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.25));
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.btn.alt {
+  background: linear-gradient(180deg,rgba(54,212,111,.25),rgba(0,0,0,.35));
+  border-color: #36d46f;
+}
+.btn:hover {
+  box-shadow: 0 0 18px rgba(255,209,102,.18);
+  transform: translateY(-1px);
+}
+
+/* ================================
+   TARJETAS (CARDS)
+================================ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.2));
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  box-shadow: 0 12px 38px rgba(0,0,0,.25);
+  transition: 0.25s;
+  display: flex;
+  flex-direction: column;
+}
+.card:hover {
+  box-shadow: 0 6px 22px rgba(255,209,102,.15);
+  transform: translateY(-3px);
+}
+.card-img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  filter: brightness(.9);
+}
+.card-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.badge {
+  background: #36d46f;
+  color: #fff;
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  align-self: flex-start;
+}
+.meta {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+/* ================================
+   PAGINADOR MODERNO
+================================ */
+.paginator-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.25);
+}
+.paginator {
+  display: flex;
+  gap: 6px;
+}
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.05);
+  color: #ecf0f1;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 600;
+}
+.page-btn:hover {
+  background: rgba(255,255,255,.12);
+}
+.page-btn.active {
+  background: #ffd166;
+  color: #000;
+  border-color: #ffd166;
+}
+
+/* ================================
+   MODALES
+================================ */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(2px);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  width: 460px;
+  background: #101312;
+  color: #ecf0f1;
+  border-radius: 14px;
+  padding: 26px 28px;
+  border: 2px solid #ffd166;
+  box-shadow: 0 40px 120px rgba(0,0,0,.6);
+}
+.modal-content h2 {
+  color: #ffd166;
+}
+.modal-content label {
+  display: block;
+  font-weight: 600;
+  margin-top: 10px;
+  color: #cbd5e1;
+}
+.modal-content input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  margin-top: 6px;
+  background: rgba(255,255,255,.05);
+  color: #fff;
+}
+.modal-content input:focus {
+  border-color: #36d46f;
+  box-shadow: 0 0 0 2px rgba(54,212,111,.25);
+  outline: none;
+}
+.close {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+  color: #ffd166;
+}
+.close:hover {
+  color: #ef4444;
+}
+.btn-guardar {
+  width: 100%;
+  margin-top: 20px;
+  background: linear-gradient(180deg,rgba(54,212,111,.25),rgba(0,0,0,.4));
+  border: 1px solid #36d46f;
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-guardar:hover {
+  box-shadow: 0 14px 44px rgba(54,212,111,.18);
+}
+
+/* ================================
+   LOGIN (mantiene estructura)
+================================ */
+.login-wrap {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0;
+  background: #0c1210;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.login-left {
+  padding: 28px;
+}
+.login-title {
+  font-size: 34px;
+  color: #36d46f;
+  text-shadow: 0 0 12px rgba(54,212,111,.6);
+}
+.login-desc {
+  color: #cbd5e1;
+  margin: 8px 0 18px;
+}
+.login-form label {
+  display: block;
+  font-weight: 700;
+  margin: 8px 0 6px;
+  color: #ecf0f1;
+}
+.login-form input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.05);
+  color: #fff;
+}
+.login-form a {
+  color: #36d46f;
+  text-decoration: none;
+}
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn-grad {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(90deg, #36d46f, #1f8ef1);
+}
+.btn-grad.secondary {
+  background: linear-gradient(90deg, #34b468, #1b6fe0);
+}
+.login-right {
+  background: url("https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1400&auto=format&fit=crop")
+    center/cover no-repeat;
+  filter: brightness(0.92);
+}
+.user-panel {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.user-card {
+  background: black;
+  padding: 30px 50px;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.user-photo {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 20px;
+}
+</style>
+
+</head>
+
+<body>
+  <aside class="sidebar">
+    <h2>Gestión de Torneos <br><span>LiveScore</span></h2>
+    <nav>
+      <a href="#" class="menu-item active" data-section="login">🔑 Login</a>
+      <a href="#" class="menu-item" data-section="torneos">🏆 Torneos</a>
+      <a href="#" class="menu-item" data-section="equipos">⚽ Equipos</a>
+      <a href="#" class="menu-item" data-section="jugadores">👤 Registrar jugadores</a>
+      <a href="#" class="menu-item" data-section="interligas">🌍 Interligas 2025</a>
+      <a href="#" class="menu-item" data-section="noticias">📰 Noticias</a>
+      <a href="#" class="menu-item" data-section="reportes">📊 Reportes</a>
+      <a href="#" class="menu-item" data-section="resultados">📅 Resultados</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <button id="btnNuevoTorneo" class="btn-nuevo">+ Nuevo Torneo</button>
+    </header>
+
+    <section id="main-section">
+      <!-- Secciones dinámicas -->
+
+    </section>
+  </main>
+
+  <!-- MODAL CREAR TORNEO -->
+
+  <div id="modalTorneo" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Crear Nuevo Torneo</h2>
+      <form id="formTorneo">
+        <label>Nombre del torneo:</label>
+        <input type="text" id="nombreTorneo" required />
+
+        <label>Ubicación:</label>
+        <input type="text" id="ubicacion" required />
+
+        <label>Fecha de inicio:</label>
+        <input type="date" id="fechaInicio" required />
+
+        <label>Fecha de fin:</label>
+        <input type="date" id="fechaFin" required />
+
+        <label>Categoría:</label>
+        <input type="text" id="categoria" required />
+
+        <button type="submit" class="btn-guardar">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AÑADIR JUGADOR -->
+
+<div id="modalJugador" class="modal">
+  <div class="modal-content">
+    <span class="close close-jugador">&times;</span>
+    <h2>Añadir jugador</h2>
+    <form id="formJugador">
+      <label>Nombre</label>
+      <input type="text" id="jugNombre" required />
+
+      <label>Edad</label>
+      <input type="number" id="jugEdad" min="10" max="50" required />
+
+      <label>Posición</label>
+      <input type="text" id="jugPosicion" placeholder="Delantero, Medio, Defensa, Arquero" required />
+
+      <label>Equipo</label>
+      <input type="text" id="jugEquipo" required />
+
+      <label>Foto (URL) <span style="color:#6b7280">(opcional)</span></label>
+      <input type="url" id="jugFoto" placeholder="https://..." />
+
+      <button type="submit" class="btn-guardar">Guardar jugador</button>
+    </form>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <script>
+
+console.log("✅ crear_torneo.js cargado");
+
+
+const API_TORNEOS = "http://localhost:8080/crear";
+const PAGE_SIZE   = 8; // ← 8 tarjetas por página
+
+
+const DATA = {
+  jugadores: Array.from({ length: 32 }).map((_, i) => ({
+    id: i + 1,
+    nombre: `Jugador ${i + 1}`,
+    edad: 16 + ((i * 3) % 18),
+    posicion: ["Delantero", "Mediocentro", "Defensa", "Arquero"][i % 4],
+    equipo: ["Alianza", "Universitario", "Cristal", "Melgar"][i % 4],
+    // 🔥 IMAGEN ÚNICA GARANTIZADA
+    foto: `https://picsum.photos/id/${(i * 7 + 10) % 1000}/300/300`
+  })),
+  equipos: Array.from({ length: 35 }).map((_, i) => ({
+    id: i + 1,
+    nombre: `Equipo ${i + 1}`,
+    ciudad: ["Lima", "Arequipa", "Cusco", "Piura", "Trujillo"][i % 5],
+    // 🔥 IMAGEN ÚNICA Y DIFERENTE DE JUGADORES
+    logo: `https://picsum.photos/id/${(i * 13 + 200) % 1000}/400/300`,
+    jugadores: 16 + (i % 9)
+
+  })),
+  
+  noticias: Array.from({length: 28}).map((_,i)=>({
+    id:i+1,
+    titulo:`Noticia deportiva ${i+1}`,
+    resumen:`Resumen breve de la noticia ${i+1}. Rendimiento, fichajes, lesiones y estadísticas del torneo.`,
+    imagen:`https://picsum.photos/seed/news${i}/600/300`,
+    likes: 200 + (i*7)%120,
+    comments: 50 + (i*5)%80
+  })),
+  reportes: Array.from({length: 26}).map((_,i)=>({
+    id:i+1,
+    titulo:`Reporte ${i+1}`,
+    data:[ 2+(i%4), 3-((i+1)%3), 1+(i%2) ], // [victorias, derrotas, empates]
+  })),
+  resultados: Array.from({length: 40}).map((_,i)=>({
+    id:i+1,
+    local:["Universitario","Alianza","Cristal","Melgar","Boys"][i%5],
+    visita:["River","Boca","Flamengo","Peñarol","Nacional"][i%5],
+    marcador:`${(i%4)+1} - ${(i%3)}`,
+    estadio:["Monumental","Nacional","San Marcos","Matute"][i%4],
+    fondo:`https://picsum.photos/seed/match${i}/800/400`
+  })),
+};
+
+
+const STATE = {
+  jugadores: { page:1, q:"", sortAZ:false },
+  equipos:   { page:1, q:"" },
+  noticias:  { page:1, q:"" },
+  reportes:  { page:1, q:"" },
+  resultados:{ page:1, q:"" },
+  torneos:   { page:1, q:"", cache: [] }, // backend
+};
+
+/** Helpers UI */
+const $ = (sel,root=document)=>root.querySelector(sel);
+const $$ = (sel,root=document)=>Array.from(root.querySelectorAll(sel));
+const mainSection = $("#main-section");
+const menuItems = $$(".menu-item");
+
+// tokeniza y busca por múltiples palabras clave (soporta 250+ sin problemas)
+function matchesQuery(str, query){
+  if(!query) return true;
+  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const haystack = (str || "").toLowerCase();
+  // exige que TODAS las palabras aparezcan
+  return tokens.every(tok => haystack.includes(tok));
+}
+
+function paginate(items, page, size=PAGE_SIZE){
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  const p = Math.min(Math.max(1, page), totalPages);
+  const start = (p-1)*size;
+  return { page:p, totalPages, slice: items.slice(start, start+size), total };
+}
+
+function buildHeader(title, subtitle=""){
+  return `
+    <h2 class="section-title">${title}</h2>
+    ${subtitle ? `<div class="section-sub">${subtitle}</div>` : ""}
+  `;
+}
+
+function buildControls({placeholder="Buscar...", extras=""}={}){
+  return `
+    <div class="controls">
+      <input class="input js-search" type="search" placeholder="${placeholder}">
+      ${extras}
+    </div>
+  `;
+}
+
+function buildPaginator(sectionKey, page, totalPages, totalItems){
+  const btn = (label, targetPage, {active=false, icon=false, disabled=false}={}) => `
+    <button class="page-btn ${icon?'icon':''} ${active?'active':''}" 
+            ${disabled?'disabled':''}
+            data-goto="${targetPage}">${label}</button>`;
+  const pages = [];
+  const push = (n)=> pages.push(btn(n, n, {active: n===page}));
+  if (totalPages <= 7) {
+    for(let p=1; p<=totalPages; p++) push(p);
+  } else {
+    push(1); if (page > 4) pages.push(`<span class="ellipsis">...</span>`);
+    const start = Math.max(2, page-1);
+    const end   = Math.min(totalPages-1, page+1);
+    for(let p=start; p<=end; p++) push(p);
+    if (page < totalPages-3) pages.push(`<span class="ellipsis">...</span>`);
+    push(totalPages);
+  }
+  const prevDisabled = page<=1, nextDisabled = page>=totalPages;
+  return `
+    <div class="paginator-wrap" data-section="${sectionKey}">
+      <div>${(PAGE_SIZE*(page-1))+1} - ${Math.min(PAGE_SIZE*page, totalItems)} de ${totalItems} Resultados</div>
+      <div class="paginator">
+        ${btn("‹", page-1, {icon:true, disabled:prevDisabled})}
+        ${pages.join("")}
+        ${btn("›", page+1, {icon:true, disabled:nextDisabled})}
+      </div>
+    </div>
+  `;
+}
+
+function mountPaginatorHandlers(sectionKey, rerender){
+  const wrap = $(`.paginator-wrap[data-section="${sectionKey}"]`);
+  if (!wrap) return;
+  wrap.addEventListener("click", (e)=>{
+    const el = e.target.closest(".page-btn");
+    if(!el || el.disabled) return;
+    const goto = parseInt(el.getAttribute("data-goto"),10);
+    if (isNaN(goto)) return;
+    STATE[sectionKey].page = goto;
+    rerender();
+    mainSection.scrollTo({top:0, behavior:"smooth"});
+  });
+}
+
+function setActive(section){
+  menuItems.forEach(i=>i.classList.toggle("active", i.dataset.section===section));
+}
+
+// Plantillas de tarjeta
+
+const teamCard = (t)=> `
+  <article class="card">
+    <img class="card-img" src="${t.logo}" alt="${t.nombre}">
+    <div class="card-body" style="flex-direction:column;align-items:flex-start">
+      <strong>${t.nombre}</strong>
+      <span class="meta">🏙️ ${t.ciudad} · 👥 ${t.jugadores} jugadores</span>
+      <span class="badge">Equipo</span>
+    </div>
+  </article>
+`;
+
+const playerCard = (p)=> `
+  <article class="card">
+    <img class="card-img" src="${p.foto}" alt="${p.nombre}">
+    <div class="card-body" style="flex-direction:column;align-items:flex-start">
+      <strong>${p.nombre}</strong>
+      <span class="meta">🎯 ${p.posicion} · 🧒 ${p.edad} años · 🏟️ ${p.equipo}</span>
+      <div class="actions" style="margin-top:6px">
+        <button class="btn ghost js-del" data-id="${p.id}">Eliminar</button>
+      </div>
+    </div>
+  </article>
+`;
+
+const newsCard = (n)=> `
+  <article class="card">
+    <img class="card-img" src="${n.imagen}" alt="${n.titulo}">
+    <div class="card-body" style="gap:6px;flex-direction:column">
+      <strong>${n.titulo}</strong>
+      <p class="meta">${n.resumen}</p>
+      <div class="meta">❤️ ${n.likes} · 💬 ${n.comments}</div>
+      <div><span class="badge">Noticia</span></div>
+    </div>
+  </article>
+`;
+
+const resultCard = (m)=> `
+  <article class="card">
+    <img class="card-img" src="${m.fondo}" alt="${m.local} vs ${m.visita}">
+    <div class="card-body" style="gap:8px;flex-direction:column">
+      <strong>${m.local} <span class="vs">vs</span> ${m.visita}</strong>
+      <div class="meta">⏱️ Final: <b>${m.marcador}</b></div>
+      <div class="meta">🏟️ ${m.estadio}</div>
+      <div><span class="badge">Resultado</span></div>
+    </div>
+  </article>
+`;
+
+// ================================
+// Render: Login
+// ================================
+function renderLogin(){
+
+  mainSection.innerHTML = `
+    ${buildHeader("")}
+    <div class="user-panel">
+      <div class="user-card">
+        <h1>USUARIO REGISTRADO!</h1>
+        <img src="/img/usuario.png" class="user-photo">
+      </div>
+    </div>
+  `;
+}
+
+// Render: Torneos (Backend Real)
+
+async function renderTorneos(){
+  setActive("torneos");
+  const st = STATE.torneos;
+
+  mainSection.innerHTML = `
+    ${buildHeader("Torneos","Explora los torneos registrados")}
+    ${buildControls({placeholder:"Buscar torneo o ciudad"})}
+    <div id="torneosContainer" class="cards-grid"></div>
+    <div id="torneosPager"></div>
+  `;
+
+  // Si no hay cache, carga del backend
+  if (!st.cache.length){
+    try{
+      const res = await fetch(API_TORNEOS);
+      if(!res.ok) throw new Error("Error al obtener torneos");
+      st.cache = await res.json();
+    }catch(e){
+      $("#torneosContainer").innerHTML = `<p style="color:#ef4444">❌ No se pudieron cargar los torneos del backend.</p>`;
+      return;
+    }
+  }
+
+  // Filtro por múltiples palabras
+  const q = st.q.toLowerCase().trim();
+  const filtrados = st.cache.filter(t =>
+    matchesQuery(`${t.nombre} ${t.ubicacion} ${t.categoria} ${t.fechaInicio} ${t.fechaFin}`, q)
+  );
+
+  // Paginación
+  const { page, totalPages, slice, total } = paginate(filtrados, st.page);
+
+  // Render cards
+  const cont = $("#torneosContainer");
+  cont.innerHTML = slice.map(t => `
+    <article class="card">
+      <img class="card-img" src="https://picsum.photos/seed/${t.id || Math.random()}/600/300" alt="${t.nombre}">
+      <div class="card-body" style="gap:6px;flex-direction:column">
+        <strong>${t.nombre}</strong>
+        <span class="meta">📍 ${t.ubicacion}</span>
+        <span class="meta">🗓️ ${t.fechaInicio} – ${t.fechaFin}</span>
+        <span class="badge">${t.categoria}</span>
+      </div>
+    </article>
+  `).join("");
+
+  // Paginador
+  $("#torneosPager").innerHTML = buildPaginator("torneos", page, totalPages, total);
+  mountPaginatorHandlers("torneos", renderTorneos);
+
+  // Buscador (debounce)
+  let timeout;
+  const input = $(".js-search");
+  input.value = st.q;
+  input.addEventListener("input", e=>{
+    clearTimeout(timeout);
+    timeout = setTimeout(()=>{
+      st.q = e.target.value;
+      st.page = 1;
+      renderTorneos();
+    }, 250);
+  });
+}
+
+// Render: Equipos
+
+function renderEquipos(){
+  setActive("equipos");
+  const st = STATE.equipos;
+  const q = st.q.toLowerCase().trim();
+  const filtered = DATA.equipos.filter(e =>
+    matchesQuery(`${e.nombre} ${e.ciudad}`, q)
+  );
+  const { page, totalPages, slice, total } = paginate(filtered, st.page);
+
+  mainSection.innerHTML = `
+    ${buildHeader("Equipos","Explora los equipos registrados")}
+    ${buildControls({placeholder:"Buscar por nombre o ciudad"})}
+    <div class="cards-grid">${slice.map(teamCard).join("")}</div>
+    ${buildPaginator("equipos", page, totalPages, total)}
+  `;
+
+  let equiposTimeout;
+  const input = $(".js-search");
+  input.value = st.q;
+  input.addEventListener("input", e=>{
+    clearTimeout(equiposTimeout);
+    equiposTimeout = setTimeout(()=>{
+      STATE.equipos.q = e.target.value;
+      STATE.equipos.page = 1;
+      renderEquipos();
+    }, 250);
+  });
+
+  mountPaginatorHandlers("equipos", renderEquipos);
+}
+
+// Render: Jugadores
+
+function renderJugadores(){
+  setActive("jugadores");
+  const st = STATE.jugadores;
+  const q  = st.q.toLowerCase().trim();
+
+  let filtered = DATA.jugadores.filter(j =>
+    matchesQuery(`${j.nombre} ${j.posicion} ${j.equipo}`, q)
+  );
+  if (st.sortAZ) filtered = filtered.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
+
+  const { page, totalPages, slice, total } = paginate(filtered, st.page);
+
+  mainSection.innerHTML = `
+    ${buildHeader("Registrar jugadores","Gestiona altas, búsquedas y orden")}
+    ${buildControls({
+      placeholder:"Buscar por nombre, posición o equipo",
+      extras: `
+        <button class="btn alt js-add">Añadir jugador</button>
+        <button class="btn js-sort">${st.sortAZ ? "Orden: A-Z ✓" : "Ordenar A-Z"}</button>
+      `
+    })}
+    <div class="cards-grid">${slice.map(playerCard).join("")}</div>
+    ${buildPaginator("jugadores", page, totalPages, total)}
+  `;
+
+  // Buscar (debounce)
+  let jugadoresTimeout;
+  const input = $(".js-search");
+  input.value = st.q;
+  input.addEventListener("input", e=>{
+    clearTimeout(jugadoresTimeout);
+    jugadoresTimeout = setTimeout(()=>{
+      STATE.jugadores.q = e.target.value;
+      STATE.jugadores.page = 1;
+      renderJugadores();
+    }, 250);
+  });
+
+  // Orden A-Z
+  $(".js-sort").addEventListener("click", ()=>{
+    STATE.jugadores.sortAZ = !STATE.jugadores.sortAZ;
+    STATE.jugadores.page = 1;
+    renderJugadores();
+  });
+
+  // Eliminar
+  $$(".js-del").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = +btn.dataset.id;
+      const idx = DATA.jugadores.findIndex(j=>j.id===id);
+      if (idx>-1) DATA.jugadores.splice(idx,1);
+      // ajustar página si quedó vacía
+      const totalPagesAfter = Math.max(1, Math.ceil(DATA.jugadores.length / PAGE_SIZE));
+      STATE.jugadores.page = Math.min(STATE.jugadores.page, totalPagesAfter);
+      renderJugadores();
+    });
+  });
+
+  // Abrir modal añadir
+  $(".js-add").addEventListener("click", ()=> openJugadorModal());
+
+  mountPaginatorHandlers("jugadores", renderJugadores);
+}
+
+// Render: Noticias
+
+function renderNoticias(){
+  setActive("noticias");
+  const st = STATE.noticias;
+  const q = st.q.toLowerCase().trim();
+
+  const filtered = DATA.noticias.filter(n =>
+    matchesQuery(`${n.titulo} ${n.resumen}`, q)
+  );
+  const { page, totalPages, slice, total } = paginate(filtered, st.page);
+
+  mainSection.innerHTML = `
+    ${buildHeader("Noticias","Últimas novedades")}
+    ${buildControls({placeholder:"Buscar por título o descripción"})}
+    <div class="cards-grid">${slice.map(newsCard).join("")}</div>
+    ${buildPaginator("noticias", page, totalPages, total)}
+  `;
+
+  let noticiasTimeout;
+  const input = $(".js-search");
+  input.value = st.q;
+  input.addEventListener("input", e=>{
+    clearTimeout(noticiasTimeout);
+    noticiasTimeout = setTimeout(()=>{
+      STATE.noticias.q = e.target.value;
+      STATE.noticias.page = 1;
+      renderNoticias();
+    }, 250);
+  });
+
+  mountPaginatorHandlers("noticias", renderNoticias);
+}
+
+// Render: Reportes
+function renderReportes(){
+  setActive("reportes");
+  const st = STATE.reportes;
+  const q = st.q.toLowerCase().trim();
+
+  const filtered = DATA.reportes.filter(r => matchesQuery(r.titulo, q));
+  const { page, totalPages, slice, total } = paginate(filtered, st.page);
+
+  mainSection.innerHTML = `
+    ${buildHeader("Reportes","Indicadores y métricas")}
+    ${buildControls({placeholder:"Buscar por título"})}
+    <div class="cards-grid">
+      ${slice.map((r,i)=>`
+        <article class="card">
+          <div class="chart-wrap"><canvas id="chart_${r.id}"></canvas></div>
+          <div class="card-body" style="gap:6px;flex-direction:column">
+            <strong>${r.titulo}</strong>
+            <p class="meta">📊 Resultados de rendimiento</p>
+            <div><span class="badge">Reporte</span></div>
+          </div>
+        </article>
+      `).join("")}
+    </div>
+    ${buildPaginator("reportes", page, totalPages, total)}
+  `;
+
+  // Instanciar gráficos (rotando tipos)
+  slice.forEach((r, idx)=>{
+    const ctx = $(`#chart_${r.id}`).getContext("2d");
+    const type = ["doughnut","bar","line","polarArea","pie"][idx % 5];
+    new Chart(ctx, {
+      type,
+      data: {
+        labels:["Victorias","Derrotas","Empates"],
+        datasets:[{ data:r.data }]
+      },
+      options: {
+        plugins:{ legend:{ display:true } },
+        responsive:true,
+        maintainAspectRatio:false
+      }
+    });
+  });
+
+  let tmo;
+  const input = $(".js-search");
+  input.value = st.q;
+  input.addEventListener("input", e=>{
+    clearTimeout(tmo);
+    tmo = setTimeout(()=>{
+      STATE.reportes.q = e.target.value;
+      STATE.reportes.page = 1;
+      renderReportes();
+    }, 250);
+  });
+
+  mountPaginatorHandlers("reportes", renderReportes);
+}
+
+// Render: Resultados
+
+function renderResultados(){
+  setActive("resultados");
+  const st = STATE.resultados;
+  const q = st.q.toLowerCase().trim();
+
+  const filtered = DATA.resultados.filter(m =>
+    matchesQuery(`${m.local} ${m.visita} ${m.estadio}`, q)
+  );
+  const { page, totalPages, slice, total } = paginate(filtered, st.page);
+
+  mainSection.innerHTML = `
+    ${buildHeader("Resultados","Partidos más recientes")}
+    ${buildControls({placeholder:"Buscar por equipo o estadio"})}
+    <div class="cards-grid">${slice.map(resultCard).join("")}</div>
+    ${buildPaginator("resultados", page, totalPages, total)}
+  `;
+
+  let tmo;
+  const input = $(".js-search");
+  input.value = st.q;
+  input.addEventListener("input", e=>{
+    clearTimeout(tmo);
+    tmo = setTimeout(()=>{
+      STATE.resultados.q = e.target.value;
+      STATE.resultados.page = 1;
+      renderResultados();
+    }, 250);
+  });
+
+  mountPaginatorHandlers("resultados", renderResultados);
+}
+
+// Render: Interligas (placeholder)
+
+function renderInterligas(){
+  setActive("interligas");
+  mainSection.innerHTML = `
+    ${buildHeader("Interligas 2025","Cuadro de llaves")}
+    <div class="bracket-box">
+      <p class="meta">Inserta tu bracket aquí (octavos/cuartos/semis/final). Puedes reutilizar este contenedor para dibujar líneas o cargar un SVG.</p>
+    </div>
+  `;
+}
+
+// Menú de navegación
+
+menuItems.forEach(item=>{
+  item.addEventListener("click",(e)=>{
+    e.preventDefault();
+    const s = item.dataset.section;
+    if(s==="login")      renderLogin();
+    if(s==="torneos")    renderTorneos();
+    if(s==="equipos")    renderEquipos();
+    if(s==="jugadores")  renderJugadores();
+    if(s==="interligas") renderInterligas();
+    if(s==="noticias")   renderNoticias();
+    if(s==="reportes")   renderReportes();
+    if(s==="resultados") renderResultados();
+  });
+});
+
+// Modal: Nuevo Torneo (Backend POST)
+
+const modalTorneo = $("#modalTorneo");
+const btnNuevo    = $("#btnNuevoTorneo");
+const closeTorneo = $(".close");
+const formTorneo  = $("#formTorneo");
+
+if(btnNuevo){
+  btnNuevo.onclick = ()=> modalTorneo.style.display = "flex";
+}
+if(closeTorneo){
+  closeTorneo.onclick = ()=> modalTorneo.style.display = "none";
+}
+window.addEventListener("click", (e)=> {
+  if(e.target===modalTorneo) modalTorneo.style.display="none";
+});
+
+if(formTorneo){
+  formTorneo.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const torneo = {
+      nombre:    $("#nombreTorneo").value.trim(),
+      ubicacion: $("#ubicacion").value.trim(),
+      fechaInicio: $("#fechaInicio").value,
+      fechaFin:    $("#fechaFin").value,
+      categoria:   $("#categoria").value
+    };
+    try{
+      const res = await fetch(API_TORNEOS, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(torneo)
+      });
+      if(!res.ok) throw new Error("Error al guardar");
+      alert(`✅ Torneo "${torneo.nombre}" creado`);
+      modalTorneo.style.display="none";
+      formTorneo.reset();
+      // invalidar cache y recargar listado
+      STATE.torneos.cache = [];
+      STATE.torneos.page  = 1;
+      renderTorneos();
+    }catch(err){
+      alert("❌ No se pudo guardar el torneo");
+      console.error(err);
+    }
+  });
+}
+
+// Modal: Añadir Jugador (Front)
+
+const modalJugador = $("#modalJugador");
+const closeJugador = $(".close-jugador");
+const formJugador  = $("#formJugador");
+
+function openJugadorModal(){ if(modalJugador) modalJugador.style.display="flex"; }
+if(closeJugador){
+  closeJugador.onclick = ()=> modalJugador.style.display="none";
+}
+window.addEventListener("click", (e)=> { 
+  if(e.target===modalJugador) modalJugador.style.display="none"; 
+});
+
+if(formJugador){
+  formJugador.addEventListener("submit",(e)=>{
+    e.preventDefault();
+    const foto = $("#jugFoto").value.trim() || `https://picsum.photos/seed/player${Date.now()}/120/120`;
+    const nuevo = {
+      id: Date.now(),
+      nombre:   $("#jugNombre").value.trim(),
+      edad:     +$("#jugEdad").value,
+      posicion: $("#jugPosicion").value.trim(),
+      equipo:   $("#jugEquipo").value.trim(),
+      foto
+    };
+    DATA.jugadores.push(nuevo);
+    modalJugador.style.display="none";
+    formJugador.reset();
+    const totalPages = Math.ceil(DATA.jugadores.length / PAGE_SIZE);
+    STATE.jugadores.page = totalPages;
+    renderJugadores();
+  });
+}
+
+
+renderLogin(); // pantalla inicial
+</script>
+
+
+</body>
+</html>
